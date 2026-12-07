@@ -41,3 +41,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# 하위 폴더 빌드 산출물 (ios/build 등)
+**/build/

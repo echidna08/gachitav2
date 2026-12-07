@@ -1,105 +1,96 @@
 # 같이TA - 택시 동승 정산 앱
 
-## 📱 프로젝트 소개
-같이TA는 대학교를 목적지로하는 택시 동승 시 발생하는 정산 과정을 간편하게 처리할 수 있는 모바일 애플리케이션입니다. 학생(사용자)들은 방을 만들어 함께 탑승한 사람들과 쉽게 정산할 수 있습니다.
+대학교로 가는 택시를 함께 탄 학생들이 요금을 간편하게 나눠 낼 수 있도록 만든 Flutter 모바일 앱입니다.
+방장이 정산 방을 만들고, 함께 탄 사람들이 방에 들어와 마일리지로 각자 몫을 보내는 방식입니다.
 
-## ✨ 주요 기능
+- **형태:** 3인 팀 프로젝트 (논문 작성 포함)
+- **플랫폼:** Android, iOS (Flutter)
+- **기간:** 2024.10 – 2024.11 (저장소 커밋 기준)
+
+## 주요 기능
+
+- **로그인**
+  - Firebase Authentication 이메일/비밀번호 로그인
 - **방 생성 및 참여**
-  - 방장이 정산 방을 생성
-  - 다른 사용자들이 방에 참여
-  - 실시간으로 참여자 목록 확인
+  - 방장이 정산 방을 생성하고 다른 사용자가 참여
+  - 참여자 목록을 실시간으로 확인
+- **마일리지**
+  - 가입 시 기본 마일리지 지급, 마일리지 충전, 잔액 확인
+- **정산**
+  - 방장이 정산을 시작하면 참여자가 마일리지로 송금
+  - 참여자별 송금 현황을 실시간으로 확인
+  - 모두 송금하면 방장에게 마일리지가 들어가고 정산 기록이 저장됨
 
-- **마일리지 시스템**
-  - 마일리지 충전
-  - 정산 시 마일리지로 송금
-  - 잔액 실시간 확인
+## 기술 스택
 
-- **정산 프로세스**
-  - 방장이 정산 시작
-  - 참여자들의 송금 현황 실시간 확인
-  - 모든 참여자 송금 완료 시 정산 완료
+| 구분 | 사용 기술 |
+| --- | --- |
+| 앱 | Flutter, Dart, Material Design |
+| 상태 관리 | Provider |
+| 인증 | Firebase Authentication |
+| 데이터베이스 | Cloud Firestore |
 
-## 🛠 기술 스택
-- **Frontend**
-  - Flutter
-  - Provider (상태 관리)
-  - Material Design
+## 구현 포인트
 
-- **Backend**
-  - Firebase Authentication
-  - Cloud Firestore
-  - Firebase Realtime Database
+- **마일리지 충전·차감에 Firestore 트랜잭션 사용**
+  - `runTransaction`으로 잔액을 읽고 쓰는 과정을 한 번에 처리
+  - 여러 요청이 동시에 들어와도 잔액이 어긋나지 않도록 함
+- **실시간 동기화**
+  - 방 정보와 송금 현황을 Firestore 스냅샷으로 구독
+  - 다른 사람이 참여하거나 송금하면 화면에 바로 반영됨
+- **보안 규칙**
+  - Firestore 보안 규칙으로 로그인하지 않은 사용자의 데이터 접근을 차단
 
-## 📦 주요 패키지
-```yaml
-dependencies:
-  flutter:
-    sdk: flutter
-  firebase_core: ^x.x.x
-  firebase_auth: ^x.x.x
-  cloud_firestore: ^x.x.x
-  provider: ^x.x.x
-```
+## 데이터 구조 (Cloud Firestore)
 
-## 🏗 프로젝트 구조
+| 컬렉션 | 저장 내용 |
+| --- | --- |
+| `users` | 사용자 정보, 마일리지 잔액 |
+| `rooms` | 방 제목, 방장, 참여자, 송금 현황, 정산 진행 여부 |
+| `completedSettlements` | 완료된 정산 기록 (방장, 받은 금액, 완료 시각) |
+
+## 프로젝트 구조
+
 ```
 lib/
 ├── main.dart
+├── firebase_options.dart
 ├── models/
 │   ├── room_model.dart
 │   └── user_model.dart
 ├── providers/
-│   ├── auth_provider.dart
-│   ├── room_provider.dart
+│   ├── auth_provider.dart        # 로그인, 로그아웃, 사용자 정보
+│   ├── room_provider.dart        # 방 생성·참여·나가기, 정산 진행
 │   ├── user_provider.dart
-│   └── mileage_provider.dart
+│   └── mileage_provider.dart     # 마일리지 조회·충전·차감 (트랜잭션)
 ├── screens/
 │   ├── login_screen.dart
+│   ├── home_screen.dart
+│   ├── main_screen.dart
+│   ├── new_main_screen.dart
 │   ├── room_list_screen.dart
 │   ├── room_screen.dart
+│   ├── mileage_recharge_screen.dart
 │   ├── payment_screen.dart
-│   ├── payment_instruction_screen.dart   
-│   └── settlement_screen.dart
+│   ├── payment_instruction_screen.dart
+│   └── settlement_confirmation_screen.dart
 └── services/
     └── firebase_service.dart
 ```
 
-## 🚀 설치 및 실행
-1. Flutter 개발 환경 설정
+## 실행 방법
+
 ```bash
 flutter pub get
-```
-
-2. Firebase 프로젝트 설정
-- `google-services.json` (Android) 및 `GoogleService-Info.plist` (iOS) 파일 추가
-- Firebase 콘솔에서 필요한 서비스 활성화
-
-3. 앱 실행
-```bash
 flutter run
 ```
 
-## 📱 스크린샷
-[스크린샷 이미지들 추가 예정]
+다른 Firebase 프로젝트로 실행하려면 `flutterfire configure`로 설정 파일을 다시 만들고, Firebase 콘솔에서 Authentication(이메일/비밀번호)과 Cloud Firestore를 활성화하면 됩니다.
 
-## 🔒 보안 및 데이터 처리
-- Firebase Authentication을 통한 사용자 인증
-- 실시간 데이터 동기화
-- 안전한 마일리지 거래 처리
+## 팀 구성 및 역할
 
-## 🤝 기여하기
-1. 이 저장소를 포크합니다
-2. 새로운 브랜치를 생성합니다
-3. 변경사항을 커밋합니다
-4. 브랜치에 푸시합니다
-5. Pull Request를 생성합니다
-
-
-
-## 👥 팀 멤버
-- [김민준] - 파이어베이스,provider,논문작성
-- [김석민] - 마일리지,메인스크린,논문작성
-- [박경태] - 메인스크린,논문작성 
-
-## 📞 문의하기
-프로젝트에 대한 문의사항이 있으시면 [owgodo@gmail.com] 로 연락해주세요.
+| 이름 | 담당 |
+| --- | --- |
+| 김민준 | Firebase 연동, Provider 상태 관리, 논문 작성 |
+| 팀원 | 마일리지 기능, 메인 화면, 논문 작성 |
+| 팀원 | 메인 화면, 논문 작성 |
